@@ -34,10 +34,10 @@ on:
         type: string
         default: ""
       runner_label:
-        description: "Apple Silicon macOS runner (macos-26 is upstream default; macos-15 has shorter queue)"
+        description: "Apple Silicon macOS runner (macos-26 carries the iOS 27 Xcode SDK; macos-15 lacks it)"
         type: choice
-        options: ["macos-15", "macos-26", "macos-14"]
-        default: "macos-15"
+        options: ["macos-26", "macos-15", "macos-14"]
+        default: "macos-26"
 
 permissions:
   contents: read
