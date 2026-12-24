@@ -33,6 +33,11 @@ on:
         description: "Optional URL to Apple Music arm64-v8a archive containing libCoreFP.so & libstoreapi.so (overrides FUXI_FP_ENGINES_URL secret)"
         type: string
         default: ""
+      runner_label:
+        description: "Apple Silicon macOS runner (macos-26 has Xcode 26.6 / iPhoneOS26.5 SDK and is the upstream-verified image; xcode-27 has Xcode 27.1 but fails RELEASE reference link; macos-15/14 lack the iOS 27 SDK)"
+        type: choice
+        options: ["macos-26", "xcode-27", "macos-15", "macos-14"]
+        default: "macos-26"
 
 permissions:
   contents: read
@@ -420,6 +425,15 @@ jobs:
           path: |
             UniXNU/out/fuxi/*/*/userdata/userdata-root-sparse.img
             UniXNU/out/fuxi/*/*/userdata/userdata-root.json
+      - name: diagnose link failure
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for f in UniXNU/out/fuxi/*/*/fuxi/tree/build/xnu/fileset-reference/*/*-build.log \
+                   UniXNU/out/fuxi/*/*/fuxi/logs/prelink*.log; do
+            echo "=== $f ==="
+            tail -100 "$f"
+          done
       - name: failure logs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -429,6 +443,7 @@ jobs:
           if-no-files-found: ignore
           path: |
             UniXNU/out/**/logs/*.log
+            UniXNU/out/**/build/xnu/fileset-reference/*/*-build.log
             UniXNU/out/**/build/sheng-source-storage/*
             UniXNU/out/fuxi/*/*/fuxi-root/root-metadata.json
             UniXNU/out/fuxi/*/*/fuxi-root/root-profile-snippet.toml
