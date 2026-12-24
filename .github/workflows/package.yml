@@ -385,6 +385,7 @@ jobs:
         env:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           FUXI_A740_ZAP_MBN: ${{ runner.temp }}/fuxi-gpu/a740_zap.mbn
+          FUXI_A740_ZAP_SHA256: ${{ secrets.FUXI_A740_ZAP_SHA256 }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           scripts/package.sh --os "${{ inputs.os }}" --uefi ../uefi-fuxi \
