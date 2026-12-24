@@ -33,6 +33,11 @@ on:
         description: "Optional URL to Apple Music arm64-v8a archive containing libCoreFP.so & libstoreapi.so (overrides FUXI_FP_ENGINES_URL secret)"
         type: string
         default: ""
+      runner_label:
+        description: "Apple Silicon macOS runner (macos-26 is upstream default; macos-15 has shorter queue)"
+        type: choice
+        options: ["macos-15", "macos-26", "macos-14"]
+        default: "macos-15"
 
 permissions:
   contents: read
@@ -43,7 +48,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner_label }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
