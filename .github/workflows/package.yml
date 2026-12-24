@@ -58,6 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mrioosts/UniXNU
+          ref: 70fdf142c8a435ce7bd01a0d67b6a33bc8cb7276
           path: UniXNU
           submodules: recursive
       - uses: actions/checkout@v4
