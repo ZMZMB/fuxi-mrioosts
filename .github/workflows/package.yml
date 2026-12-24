@@ -110,10 +110,14 @@ jobs:
               raise SystemExit('Set repository secret FUXI_A740_ZAP_MBN_B64 to the base64-encoded Xiaomi 13 a740_zap.mbn.')
           blob = base64.b64decode(raw_b64)
           expected_bytes = 12088
-          expected_sha = '4d6dc27cd353e5833e18c7566e0d7f8d91e2357eb99dac1ff4915d7a581ed587'
+          # Both ZAP builds of the Xiaomi 13 a740_zap.mbn are accepted:
+          #   e940d474...  8+256 device dump
+          #   4d6dc27c...  upstream Mrioosts dump
+          accepted = {'e940d474f755db3da655fcdd69a24c35d306e588b22121eb1505d7a5c132fe61',
+                      '4d6dc27cd353e5833e18c7566e0d7f8d91e2357eb99dac1ff4915d7a581ed587'}
           actual_sha = hashlib.sha256(blob).hexdigest()
-          if len(blob) != expected_bytes or actual_sha != expected_sha:
-              raise SystemExit(f'FUXI_A740_ZAP_MBN_B64 mismatch: got {len(blob)} bytes sha256={actual_sha}, want {expected_bytes} bytes sha256={expected_sha}')
+          if len(blob) != expected_bytes or actual_sha not in accepted:
+              raise SystemExit(f'FUXI_A740_ZAP_MBN_B64 mismatch: got {len(blob)} bytes sha256={actual_sha}, want one of {sorted(accepted)}')
           dest = Path(os.environ['RUNNER_TEMP']) / 'fuxi-gpu/a740_zap.mbn'
           dest.parent.mkdir(parents=True, exist_ok=True)
           dest.write_bytes(blob)
@@ -255,6 +259,8 @@ jobs:
         working-directory: UniXNU-fuxi
         env:
           FUXI_SENSORS_PACK_B64: ${{ secrets.FUXI_SENSORS_PACK_B64 }}
+          FUXI_SENSORS_PACK_B64_1: ${{ secrets.FUXI_SENSORS_PACK_B64_1 }}
+          FUXI_SENSORS_PACK_B64_2: ${{ secrets.FUXI_SENSORS_PACK_B64_2 }}
         run: |
           extra=()
           if [ "${{ inputs.root_image }}" = "true" ]; then
@@ -269,8 +275,9 @@ jobs:
           if [ -f "$RUNNER_TEMP/fuxi-sapd" ] && [ -d "$RUNNER_TEMP/fp-engines" ]; then
             extra+=(--sapd-bin "$RUNNER_TEMP/fuxi-sapd" --fp-engines-dir "$RUNNER_TEMP/fp-engines")
           fi
-          if [ -n "$FUXI_SENSORS_PACK_B64" ]; then
-            python3 -c 'import base64, gzip, os, pathlib, sys; raw = base64.b64decode(os.environ["FUXI_SENSORS_PACK_B64"]); raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw; assert raw.startswith(b"SSCPACK1"), "invalid SSCPACK1"; pathlib.Path(sys.argv[1]).write_bytes(raw); print(f"staged sensors pack: {sys.argv[1]} ({len(raw)} bytes)")' "$RUNNER_TEMP/sensors-pack.bin"
+          SENSORS_B64="${FUXI_SENSORS_PACK_B64:-${FUXI_SENSORS_PACK_B64_1}${FUXI_SENSORS_PACK_B64_2}}"
+          if [ -n "$SENSORS_B64" ]; then
+            SENSORS_B64="$SENSORS_B64" python3 -c 'import base64, gzip, os, pathlib, sys; raw = base64.b64decode(os.environ["SENSORS_B64"]); raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw; assert raw.startswith(b"SSCPACK1"), "invalid SSCPACK1"; pathlib.Path(sys.argv[1]).write_bytes(raw); print(f"staged sensors pack: {sys.argv[1]} ({len(raw)} bytes)")' "$RUNNER_TEMP/sensors-pack.bin"
             extra+=(--sensors-pack "$RUNNER_TEMP/sensors-pack.bin")
           fi
           assets="../UniXNU/out/fuxi/${{ inputs.os }}/fuxi/os-assets"
@@ -327,7 +334,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: UniXNU/out/fuxi/${{ inputs.os }}/fuxi/fuxi-root/fuxi-data.dbr
-          key: fuxi-data-seed-${{ inputs.os }}-119gib-v1
+          key: fuxi-data-seed-${{ inputs.os }}-60gib-v1
       - name: data seed
         if: ${{ !inputs.root_image_only }}
         working-directory: UniXNU-fuxi
@@ -341,7 +348,7 @@ jobs:
             --os "${{ inputs.os }}" \
             --output "$data_dir/fuxi-data.dbr" \
             --report "$data_dir/fuxi-data.json" \
-            --gib 119 \
+            --gib 60 \
             --reuse \
             --skip-setup \
             --update-defconfig configs/fuxi_defconfig \
