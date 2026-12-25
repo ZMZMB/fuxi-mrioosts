@@ -64,8 +64,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Mrioosts/uefi-fuxi
+          ref: b5cd410ef54a00df2b54e713fd53733b212c4c53
           path: uefi-fuxi
           submodules: recursive
+      - name: narrow uefi memory map for the 8 GB fuxi
+        working-directory: UniXNU-fuxi
+        run: python3 scripts/patch-uefi-memory-map.py
       - name: tools
         run: |
           if [ "${{ inputs.root_image_only }}" = "true" ]; then
