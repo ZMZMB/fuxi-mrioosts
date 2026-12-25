@@ -236,7 +236,11 @@ confirm_args = ["data-reset=1", "data-reset=2"]
 [payload.adt]
 # Supply the board's identity seed through --unique-chip-id.
 unique_chip_id = "required"
-owned_memory_size = 0x200000000
+# 0x130000000 (4.75 GiB) fits inside the 8 GB unit's largest contiguous free run
+# (0x8C0000000 + 0x13FFF0000 = 5.12 GiB after the memory map fix). The 12 GB
+# 0x2000000000 value needed AllocateSpan with excluded ranges; on the 8 GB unit
+# AllocateWindow prints "NO WINDOW ... BIG RUN" and returns EFI_OUT_OF_RESOURCES.
+owned_memory_size = 0x130000000
 packed_data_ramdisk = true
 persistent_data = true
 
