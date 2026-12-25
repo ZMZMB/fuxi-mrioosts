@@ -19,7 +19,13 @@ import pathlib
 import re
 import sys
 
-MAP = pathlib.Path("uefi-fuxi/Platforms/Xiaomi/fuxiPkg/Library/MemoryMapLib/MemoryMapLib.c")
+_CANDIDATES = (
+    pathlib.Path("uefi-fuxi/Platforms/Xiaomi/fuxiPkg/Library/MemoryMapLib/MemoryMapLib.c"),
+    pathlib.Path("../uefi-fuxi/Platforms/Xiaomi/fuxiPkg/Library/MemoryMapLib/MemoryMapLib.c"),
+    pathlib.Path(__file__).resolve().parents[2]
+    / "uefi-fuxi/Platforms/Xiaomi/fuxiPkg/Library/MemoryMapLib/MemoryMapLib.c",
+)
+MAP = next((p for p in _CANDIDATES if p.is_file()), _CANDIDATES[0])
 
 SAFE_ROWS = (
     '  // High DRAM: only RAM present on both the 8 GB and 12 GB Xiaomi 13 units.\n'
